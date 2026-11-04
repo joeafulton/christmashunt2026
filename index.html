@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holiday Scavenger Hunt</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #ef4444;
+            --primary-hover: #dc2626;
+            --accent: #22c55e;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.6rem;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-top: 0;
+            color: var(--text);
+        }
+
+        p {
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .team-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.secondary {
+            background-color: #334155;
+            margin-top: 8px;
+        }
+
+        button.secondary:hover {
+            background-color: #475569;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: white;
+            font-size: 1rem;
+            margin: 16px 0;
+            box-sizing: border-box;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        input[type="text"]:focus {
+            outline: 2px solid var(--accent);
+            border-color: transparent;
+        }
+
+        .clue-box {
+            background-color: #0f172a;
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            text-align: left;
+            margin: 16px 0;
+        }
+
+        .clue-box p {
+            color: var(--text);
+            margin: 0;
+        }
+
+        .dog-image {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 16px 0;
+            border: 2px solid #334155;
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 0.85rem;
+            margin-top: -8px;
+            margin-bottom: 8px;
+            display: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #334155;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="header-badge" class="badge hidden"></div>
+
+    <!-- STEP 0: TEAM SELECTION -->
+    <div id="step-team">
+        <h1>🎄 Holiday Scavenger Hunt 🎄</h1>
+        <p>Select your assigned team to begin:</p>
+        <div class="team-btn-group">
+            <button onclick="selectTeam('N')">Team N</button>
+            <button onclick="selectTeam('E')">Team E</button>
+            <button onclick="selectTeam('O')">Team O</button>
+        </div>
+    </div>
+
+    <!-- GAME STEP CONTAINER -->
+    <div id="step-game" class="hidden">
+        <h2 id="step-title">Clue #1</h2>
+        
+        <div class="clue-box">
+            <p id="step-description"></p>
+        </div>
+
+        <div id="input-section">
+            <input type="text" id="code-input" placeholder="Enter code here..." autocomplete="off">
+            <div id="error-msg" class="error-msg">Incorrect code. Try again!</div>
+            <button onclick="submitCode()">Submit Code</button>
+        </div>
+
+        <!-- REVEAL/FINAL STEP CONTENT -->
+        <div id="reveal-section" class="hidden">
+            <img id="dog-img" class="dog-image" src="" alt="Dog Target">
+            <p id="nfc-instructions">Scan the NFC tag on the dog's collar tag to complete the hunt!</p>
+            <button id="nfc-btn" onclick="startNFCScan()">Tap Collar NFC Tag</button>
+            <button class="secondary" onclick="manualNFCFallback()">Manual Override (Fallback)</button>
+        </div>
+    </div>
+
+    <!-- STEP COMPLETE -->
+    <div id="step-complete" class="hidden">
+        <h1>🏆 VICTORY! 🏆</h1>
+        <p>You successfully unlocked the cipher and found your target!</p>
+        <div class="clue-box" style="border-left-color: var(--primary);">
+            <p style="text-align: center; font-weight: bold;">Hunt Status: COMPLETED</p>
+        </div>
+        <button class="secondary" onclick="resetHunt()">Reset Game</button>
+    </div>
+</div>
+
+<script>
+    // --- GAME CONFIGURATION ---
+    const HUNT_DATA = {
+        'N': {
+            dogName: 'Maximin',
+            // Image showing Allan Saint-Maximin / Newcastle theme or custom photo
+            dogImg: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80',
+            clues: [
+                {
+                    title: "Part 1: The Base Plate",
+                    desc: "Head to the fireplace mantel. Look behind the stocking on the left to find the Base Plate.",
+                    code: "BASE1"
+                },
+                {
+                    title: "Part 2: The Middle Ring",
+                    desc: "Great job! Next, check under the cushion of the armchair in the reading nook to find the Middle Ring.",
+                    code: "MID2"
+                },
+                {
+                    title: "Part 3: The Inner Ring",
+                    desc: "Check inside the kitchen pantry on the bottom shelf behind the cereal box for the Inner Ring.",
+                    code: "INN3"
+                },
+                {
+                    title: "Final Cipher Lock",
+                    desc: "Assemble your 3-tier cipher wheel! Set **Middle Ring to E** and **Inner Ring to 2**. Look through the window to reveal your holiday glyph.",
+                    code: "CANDY CANE" // The glyph answer
+                }
+            ]
+        },
+        'E': {
+            dogName: 'Moose',
+            // Image showing a Moose silhouette/head
+            dogImg: 'https://images.unsplash.com/photo-1541414779316-956a57545104?auto=format&fit=crop&w=600&q=80',
+            clues: [
+                {
+                    title: "Part 1: The Base Plate",
+                    desc: "Check under the dining room table attached to the center leg.",
+                    code: "BASE1"
+                },
+                {
+                    title: "Part 2: The Middle Ring",
+                    desc: "Look near the front entry coat rack inside the right pocket of the winter coat.",
+                    code: "MID2"
+                },
+                {
+                    title: "Part 3: The Inner Ring",
+                    desc: "Head to the upstairs hallway linen closet. Look inside the top towel basket.",
+                    code: "INN3"
+                },
+                {
+                    title: "Final Cipher Lock",
+                    desc: "Assemble your cipher wheel! Set **Middle Ring to B** and **Inner Ring to 6**. Look through the window to reveal your holiday glyph.",
+                    code: "WREATH"
+                }
+            ]
+        },
+        'O': {
+            dogName: 'Manning',
+            // Image representing Eli Manning / NY Giants theme or custom photo
+            dogImg: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80',
+            clues: [
+                {
+                    title: "Part 1: The Base Plate",
+                    desc: "Look under the coffee table in the main living room.",
+                    code: "BASE1"
+                },
+                {
+                    title: "Part 2: The Middle Ring",
+                    desc: "Check inside the side drawer of the entryway console table.",
+                    code: "MID2"
+                },
+                {
+                    title: "Part 3: The Inner Ring",
+                    desc: "Head to the back patio door and look behind the curtain fold.",
+                    code: "INN3"
+                },
+                {
+                    title: "Final Cipher Lock",
+                    desc: "Assemble your cipher wheel! Set **Middle Ring to A** and **Inner Ring to 9**. Look through the window to reveal your holiday glyph.",
+                    code: "STAR"
+                }
+            ]
+        }
+    };
+
+    // State variables stored in localStorage
+    let currentTeam = localStorage.getItem('hunt_team') || null;
+    let currentStep = parseInt(localStorage.getItem('hunt_step') || '0', 10);
+
+    // Initial load check
+    window.onload = function() {
+        if (currentTeam) {
+            renderGameState();
+        }
+    };
+
+    function selectTeam(teamKey) {
+        currentTeam = teamKey;
+        currentStep = 0;
+        localStorage.setItem('hunt_team', teamKey);
+        localStorage.setItem('hunt_step', 0);
+        renderGameState();
+    }
+
+    function renderGameState() {
+        document.getElementById('step-team').classList.add('hidden');
+        
+        const badge = document.getElementById('header-badge');
+        badge.innerText = `TEAM ${currentTeam}`;
+        badge.classList.remove('hidden');
+
+        const teamData = HUNT_DATA[currentTeam];
+
+        if (currentStep >= teamData.clues.length + 1) {
+            // Completed
+            document.getElementById('step-game').classList.add('hidden');
+            document.getElementById('step-complete').classList.remove('hidden');
+            return;
+        }
+
+        document.getElementById('step-game').classList.remove('hidden');
+        document.getElementById('error-msg').style.display = 'none';
+        document.getElementById('code-input').value = '';
+
+        if (currentStep < teamData.clues.length) {
+            // Standard Clue Progress
+            const clue = teamData.clues[currentStep];
+            document.getElementById('step-title').innerText = clue.title;
+            document.getElementById('step-description').innerHTML = clue.desc;
+            document.getElementById('input-section').classList.remove('hidden');
+            document.getElementById('reveal-section').classList.add('hidden');
+        } else {
+            // Final Reveal Step (Target Dog / NFC Tap)
+            document.getElementById('step-title').innerText = `Find ${teamData.dogName}!`;
+            document.getElementById('step-description').innerText = `Your final target is ${teamData.dogName}! Locate the dog and tap your phone to their collar tag to finish.`;
+            document.getElementById('input-section').classList.add('hidden');
+            
+            const revealSec = document.getElementById('reveal-section');
+            revealSec.classList.remove('hidden');
+            document.getElementById('dog-img').src = teamData.dogImg;
+        }
+    }
+
+    function submitCode() {
+        const inputVal = document.getElementById('code-input').value.trim().toUpperCase();
+        const expectedCode = HUNT_DATA[currentTeam].clues[currentStep].code.toUpperCase();
+
+        if (inputVal === expectedCode) {
+            currentStep++;
+            localStorage.setItem('hunt_step', currentStep);
+            renderGameState();
+        } else {
+            document.getElementById('error-msg').style.display = 'block';
+        }
+    }
+
+    // Web NFC API Handler
+    async function startNFCScan() {
+        if ('NDEFReader' in window) {
+            try {
+                const ndef = new NDEFReader();
+                await ndef.scan();
+                document.getElementById('nfc-instructions').innerText = "Scanning... Hold phone close to the collar tag!";
+                
+                ndef.addEventListener("reading", ({ serialNumber }) => {
+                    // Success on reading any tag on the collar
+                    completeHunt();
+                });
+            } catch (error) {
+                alert("NFC Error or permission denied: " + error.message);
+            }
+        } else {
+            alert("Web NFC is not supported on this device/browser. Use the Manual Override button below!");
+        }
+    }
+
+    function manualNFCFallback() {
+        completeHunt();
+    }
+
+    function completeHunt() {
+        currentStep = HUNT_DATA[currentTeam].clues.length + 1;
+        localStorage.setItem('hunt_step', currentStep);
+        renderGameState();
+    }
+
+    function resetHunt() {
+        localStorage.removeItem('hunt_team');
+        localStorage.removeItem('hunt_step');
+        location.reload();
+    }
+</script>
+</body>
+</html>
