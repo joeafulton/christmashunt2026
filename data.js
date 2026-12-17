@@ -7,7 +7,7 @@
  *      "https://your-project-default-rtdb.firebaseio.com"
  */
 const LEADERBOARD_CONFIG = {
-    databaseURL: ""
+    databaseURL: "https://christmas-hunt-2026-75f05-default-rtdb.firebaseio.com/"
 };
 
 /**
@@ -39,7 +39,7 @@ const LOCATIONS = {
     },
     5: {
         label: "Practice Soccer Field",
-        desc: "Before you were adults, you were athletes—and I was the guy with the whistle and the clipboard. Head back to the pitch where grass stains were earned.",
+        desc: "Before you were adults, you were athletes and I was the guy with the whistle and the clipboard. Head back to the pitch where grass stains were earned.",
         backupCode: "2F8T"
     },
     6: {
