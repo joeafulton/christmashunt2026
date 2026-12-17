@@ -16,7 +16,7 @@ window.onload = function() {
 };
 
 function getTotalSteps(teamKey) {
-    return TEAMS[teamKey].route.length + 1; // 5 clues + 1 finale collar
+    return TEAMS[teamKey].route.length + 1; // 9 clues + 1 finale collar
 }
 
 function getLocalTeamSnapshot(teamKey) {
